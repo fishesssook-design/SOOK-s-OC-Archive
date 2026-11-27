@@ -74,10 +74,8 @@ export function GrowthProfilePage({ id, age }: Props) {
           character={profileCharacter}
           profileRows={buildProfileRows(profileCharacter, `${age}세`, profile)}
           fullBodySrc={fullBodySrc}
-          activeCard={{ kind: 'growth', age }}
-          onOpenGrowth={(nextAge) =>
-            navigate(nextAge === null ? `/character/${id}${search}` : `/character/${id}/growth/${nextAge}${search}`)
-          }
+          activeAge={age}
+          onOpenGrowth={(nextAge) => navigate(`/character/${id}/growth/${nextAge}${search}`)}
         />
       </div>
 

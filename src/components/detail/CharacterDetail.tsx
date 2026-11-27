@@ -12,7 +12,7 @@ interface Props {
   character: Character;
   neighbors: Neighbors;
   onSelect: (id: number) => void;
-  onOpenGrowth: (age: number | null) => void;
+  onOpenGrowth: (age: number) => void;
 }
 
 export function CharacterDetail({ character, neighbors, onSelect, onOpenGrowth }: Props) {
@@ -35,7 +35,6 @@ export function CharacterDetail({ character, neighbors, onSelect, onOpenGrowth }
         character={character}
         profileRows={buildProfileRows(character, character.age)}
         fullBodySrc={character.full_body_src ?? SILHOUETTE_SRC}
-        activeCard={{ kind: 'base' }}
         onOpenGrowth={onOpenGrowth}
       />
 
