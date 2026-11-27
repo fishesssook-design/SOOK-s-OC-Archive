@@ -4,6 +4,7 @@ import { PageTitleBar, PageTitleButton, PAGE_CONTAINER_CLASS } from '@/component
 import { DetailSection } from '@/components/detail/DetailSection';
 import { SILHOUETTE_SRC } from '@/components/common/CharacterImage';
 import { StatusMessage } from '@/components/common/StatusMessage';
+import type { Character } from '@/lib/data';
 import { buildProfileRows } from '@/lib/characterProfile';
 import { formatDexNumber } from '@/lib/format';
 import { navigate } from '@/lib/navigation';
@@ -41,6 +42,14 @@ export function GrowthProfilePage({ id, age }: Props) {
   }
 
   const fullBodySrc = (profile.full_body_url ? character.image_srcs[profile.full_body_url] : undefined) ?? SILHOUETTE_SRC;
+  const profileCharacter: Character = {
+    ...character,
+    name: profile.name || character.name,
+    english_name: profile.english_name || character.english_name,
+    catchphrase: profile.catchphrase || character.catchphrase,
+    community: profile.community || character.community,
+    started_at: profile.started_at || character.started_at,
+  };
 
   return (
     <main className={PAGE_CONTAINER_CLASS}>
@@ -62,8 +71,8 @@ export function GrowthProfilePage({ id, age }: Props) {
 
       <div className="mt-[72px]">
         <CharacterHero
-          character={character}
-          profileRows={buildProfileRows(character, `${age}세`)}
+          character={profileCharacter}
+          profileRows={buildProfileRows(profileCharacter, `${age}세`, profile)}
           fullBodySrc={fullBodySrc}
           activeAge={age}
           onOpenGrowth={(nextAge) => navigate(`/character/${id}/growth/${nextAge}${search}`)}
@@ -71,7 +80,10 @@ export function GrowthProfilePage({ id, age }: Props) {
       </div>
 
       <div className="mt-[80px] space-y-8">
+        <DetailSection title="성격" blocks={profile.personality_blocks.length > 0 ? profile.personality_blocks : character.personality_blocks} imageSrcs={character.image_srcs} tone="personality" />
+        <DetailSection title="특징" blocks={profile.features_blocks.length > 0 ? profile.features_blocks : character.features_blocks} imageSrcs={character.image_srcs} tone="features" />
         <DetailSection title="프로필" blocks={profile.profile_blocks} imageSrcs={character.image_srcs} />
+        <DetailSection title="설정" blocks={profile.settings_blocks} imageSrcs={character.image_srcs} />
         <DetailSection title="설정" blocks={profile.settings_blocks} imageSrcs={character.image_srcs} />
       </div>
     </main>

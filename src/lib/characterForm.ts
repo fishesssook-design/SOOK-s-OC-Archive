@@ -14,8 +14,22 @@ export type BlockDraft =
 export interface GrowthFormRow {
   key: string;
   age: string;
+  name: string;
+  englishName: string;
+  catchphrase: string;
+  gender: string;
+  species: string;
+  height: string;
+  bodyType: string;
+  job: string;
+  keywords: string;
+  community: string;
+  startedAt: string;
+  personality: BlockDraft[];
+  features: BlockDraft[];
   thumbnail: ImageSlot;
   fullBody: ImageSlot;
+  background: ImageSlot;
   profile: BlockDraft[];
   settings: BlockDraft[];
 }
@@ -48,23 +62,56 @@ const EMPTY_IMAGE: ImageSlot = { path: null, src: null, file: null };
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_AGE = 999;
 
-export function createEmptyGrowthRow(): GrowthFormRow {
+export function createEmptyGrowthRow(character: Character): GrowthFormRow {
   return {
     key: crypto.randomUUID(),
     age: '',
+    name: character.name,
+    englishName: character.english_name,
+    catchphrase: character.catchphrase,
+    gender: character.gender,
+    species: character.species,
+    height: character.height,
+    bodyType: character.body_type,
+    job: character.job,
+    keywords: character.keywords.join(', '),
+    community: character.community,
+    startedAt: character.started_at,
+    personality: blocksToDrafts(character.personality_blocks, character.image_srcs),
+    features: blocksToDrafts(character.features_blocks, character.image_srcs),
     thumbnail: EMPTY_IMAGE,
     fullBody: EMPTY_IMAGE,
+    background: EMPTY_IMAGE,
     profile: [createBlockDraft('text')],
     settings: [createBlockDraft('text')],
   };
 }
 
-export function growthRowFromProfile(profile: GrowthProfile, imageSrcs: Record<string, string>): GrowthFormRow {
+export function growthRowFromProfile(
+  character: Character,
+  profile: GrowthProfile,
+  fallback: Character,
+): GrowthFormRow {
+  const imageSrcs = character.image_srcs;
   return {
     key: crypto.randomUUID(),
     age: String(profile.age),
+    name: profile.name || fallback.name,
+    englishName: profile.english_name || fallback.english_name,
+    catchphrase: profile.catchphrase || fallback.catchphrase,
+    gender: profile.gender || fallback.gender,
+    species: profile.species || fallback.species,
+    height: profile.height || fallback.height,
+    bodyType: profile.body_type || fallback.body_type,
+    job: profile.job || fallback.job,
+    keywords: profile.keywords.length > 0 ? profile.keywords.join(', ') : fallback.keywords.join(', '),
+    community: profile.community || fallback.community,
+    startedAt: profile.started_at || fallback.started_at,
+    personality: blocksToDrafts(profile.personality_blocks, imageSrcs),
+    features: blocksToDrafts(profile.features_blocks, imageSrcs),
     thumbnail: slotFromPath(profile.thumbnail_url, imageSrcs),
     fullBody: slotFromPath(profile.full_body_url, imageSrcs),
+    background: slotFromPath(profile.background_url, imageSrcs),
     profile: blocksToDrafts(profile.profile_blocks, imageSrcs),
     settings: blocksToDrafts(profile.settings_blocks, imageSrcs),
   };
@@ -170,11 +217,15 @@ export function validateGrowthForm(row: GrowthFormRow, takenAges: number[]): str
     return `나이는 1부터 ${MAX_AGE}까지의 숫자로 입력해 주세요.`;
   }
   if (takenAges.includes(age)) return '이미 등록된 나이입니다.';
+  if (!row.name.trim()) return '이름을 입력해 주세요.';
 
   const imageSlots = [
     row.thumbnail,
     row.fullBody,
-    ...[...row.profile, ...row.settings].flatMap((draft) => (draft.kind === 'image' ? [draft.image] : [])),
+    row.background,
+    ...[...row.personality, ...row.features, ...row.profile, ...row.settings].flatMap((draft) =>
+      draft.kind === 'image' ? [draft.image] : [],
+    ),
   ];
   return imageSlots.map((slot) => validateImageFile(slot.file)).find((message) => message !== null) ?? null;
 }
@@ -191,6 +242,9 @@ export type CharacterInput = Omit<CharacterRecord, 'id' | 'ended_at' | 'dex_numb
 export interface ResolvedGrowth {
   thumbnail_url: string | null;
   full_body_url: string | null;
+  background_url: string | null;
+  personality_blocks: ContentBlock[];
+  features_blocks: ContentBlock[];
   profile_blocks: ContentBlock[];
   settings_blocks: ContentBlock[];
 }
@@ -203,12 +257,32 @@ export interface ResolvedImages {
 }
 
 export function buildGrowthProfile(row: GrowthFormRow, resolved: ResolvedGrowth): GrowthProfile {
+  const personality = dropEmptyText(resolved.personality_blocks);
+  const features = dropEmptyText(resolved.features_blocks);
+  const profile = dropEmptyText(resolved.profile_blocks);
+  const settings = dropEmptyText(resolved.settings_blocks);
+
   return {
     age: Number(row.age),
+    name: row.name.trim(),
+    english_name: row.englishName.trim(),
+    catchphrase: row.catchphrase.trim(),
+    gender: row.gender.trim(),
+    species: row.species.trim(),
+    height: row.height.trim(),
+    body_type: row.bodyType.trim(),
+    job: row.job.trim(),
+    keywords: parseKeywords(row.keywords),
+    community: row.community.trim(),
+    started_at: row.startedAt,
+    is_public: false,
     thumbnail_url: resolved.thumbnail_url,
     full_body_url: resolved.full_body_url,
-    profile_blocks: dropEmptyText(resolved.profile_blocks),
-    settings_blocks: dropEmptyText(resolved.settings_blocks),
+    background_url: resolved.background_url,
+    personality_blocks: personality,
+    features_blocks: features,
+    profile_blocks: profile,
+    settings_blocks: settings,
   };
 }
 
