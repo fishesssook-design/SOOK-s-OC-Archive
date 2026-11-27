@@ -121,11 +121,6 @@ export function GrowthProfileForm({ character, originalAge, initial, takenAges, 
           <ContentBlocksField label="특징" blocks={values.features} onChange={(blocks) => set('features', blocks)} />
         </FormSection>
 
-        <FormSection title="성장 전용">
-          <ContentBlocksField label="프로필" blocks={values.profile} onChange={(blocks) => set('profile', blocks)} />
-          <ContentBlocksField label="성장 설정" blocks={values.settings} onChange={(blocks) => set('settings', blocks)} />
-        </FormSection>
-
         {status && (
           <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
             {status.text}

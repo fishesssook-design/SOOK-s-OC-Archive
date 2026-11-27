@@ -30,8 +30,6 @@ export interface GrowthFormRow {
   thumbnail: ImageSlot;
   fullBody: ImageSlot;
   background: ImageSlot;
-  profile: BlockDraft[];
-  settings: BlockDraft[];
 }
 
 export interface CharacterFormValues {
@@ -82,8 +80,6 @@ export function createEmptyGrowthRow(character: Character): GrowthFormRow {
     thumbnail: EMPTY_IMAGE,
     fullBody: EMPTY_IMAGE,
     background: EMPTY_IMAGE,
-    profile: [createBlockDraft('text')],
-    settings: [createBlockDraft('text')],
   };
 }
 
@@ -107,13 +103,17 @@ export function growthRowFromProfile(
     keywords: profile.keywords.length > 0 ? profile.keywords.join(', ') : fallback.keywords.join(', '),
     community: profile.community || fallback.community,
     startedAt: profile.started_at || fallback.started_at,
-    personality: blocksToDrafts(profile.personality_blocks, imageSrcs),
-    features: blocksToDrafts(profile.features_blocks, imageSrcs),
+    personality: blocksToDrafts(
+      profile.personality_blocks.length > 0 ? profile.personality_blocks : fallback.personality_blocks,
+      imageSrcs,
+    ),
+    features: blocksToDrafts(
+      profile.features_blocks.length > 0 ? profile.features_blocks : fallback.features_blocks,
+      imageSrcs,
+    ),
     thumbnail: slotFromPath(profile.thumbnail_url, imageSrcs),
     fullBody: slotFromPath(profile.full_body_url, imageSrcs),
     background: slotFromPath(profile.background_url, imageSrcs),
-    profile: blocksToDrafts(profile.profile_blocks, imageSrcs),
-    settings: blocksToDrafts(profile.settings_blocks, imageSrcs),
   };
 }
 
@@ -223,7 +223,7 @@ export function validateGrowthForm(row: GrowthFormRow, takenAges: number[]): str
     row.thumbnail,
     row.fullBody,
     row.background,
-    ...[...row.personality, ...row.features, ...row.profile, ...row.settings].flatMap((draft) =>
+    ...[...row.personality, ...row.features].flatMap((draft) =>
       draft.kind === 'image' ? [draft.image] : [],
     ),
   ];
@@ -245,8 +245,6 @@ export interface ResolvedGrowth {
   background_url: string | null;
   personality_blocks: ContentBlock[];
   features_blocks: ContentBlock[];
-  profile_blocks: ContentBlock[];
-  settings_blocks: ContentBlock[];
 }
 
 export interface ResolvedImages {
@@ -259,9 +257,6 @@ export interface ResolvedImages {
 export function buildGrowthProfile(row: GrowthFormRow, resolved: ResolvedGrowth): GrowthProfile {
   const personality = dropEmptyText(resolved.personality_blocks);
   const features = dropEmptyText(resolved.features_blocks);
-  const profile = dropEmptyText(resolved.profile_blocks);
-  const settings = dropEmptyText(resolved.settings_blocks);
-
   return {
     age: Number(row.age),
     name: row.name.trim(),
@@ -281,8 +276,8 @@ export function buildGrowthProfile(row: GrowthFormRow, resolved: ResolvedGrowth)
     background_url: resolved.background_url,
     personality_blocks: personality,
     features_blocks: features,
-    profile_blocks: profile,
-    settings_blocks: settings,
+    profile_blocks: [],
+    settings_blocks: [],
   };
 }
 

@@ -74,8 +74,6 @@ export async function saveGrowthProfile(
       background_url: await resolveImage(row.background, uploaded),
       personality_blocks: await resolveBlocks(row.personality, uploaded),
       features_blocks: await resolveBlocks(row.features, uploaded),
-      profile_blocks: await resolveBlocks(row.profile, uploaded),
-      settings_blocks: await resolveBlocks(row.settings, uploaded),
     };
     const profile = buildGrowthProfile(row, resolved);
 
