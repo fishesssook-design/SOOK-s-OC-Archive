@@ -37,7 +37,8 @@ export function CharacterPage({ id }: Props) {
   const publicList = applyCatalogQuery(characters, query).filter((item) => item.is_public);
   const neighbors = getNeighbors(publicList, id);
   const openCharacter = (nextId: number) => navigate(`/character/${nextId}${search}`);
-  const openGrowth = (age: number) => navigate(`/character/${id}/growth/${age}${search}`);
+  const openGrowth = (age: number | null) =>
+    navigate(age === null ? `/character/${id}${search}` : `/character/${id}/growth/${age}${search}`);
 
   return (
     <main className={PAGE_CONTAINER_CLASS}>
