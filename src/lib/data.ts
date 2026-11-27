@@ -104,7 +104,7 @@ export async function fetchCharacters(): Promise<Character[]> {
   if (error) throw new Error(error.message);
   if (!Array.isArray(data)) throw new Error('Unexpected character response');
 
-  const records = data as CharacterRecord[];
+  const records = data.map((value) => normalizeCharacterRecord(value));
   const urls = await createImageUrls(records.flatMap(getCharacterImagePaths));
 
   return records.map((record) => ({
@@ -114,4 +114,73 @@ export async function fetchCharacters(): Promise<Character[]> {
     background_src: record.background_url ? (urls.get(record.background_url) ?? null) : null,
     image_srcs: Object.fromEntries(urls),
   }));
+}
+
+export function normalizeGrowthProfiles(value: unknown, isPublic: boolean): GrowthProfile[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const profile = item as Record<string, unknown>;
+    const age = Number(profile.age);
+    if (!Number.isInteger(age) || age < 1) return [];
+
+    return [{
+      age,
+      name: asString(profile.name),
+      english_name: asString(profile.english_name),
+      catchphrase: asString(profile.catchphrase),
+      gender: asString(profile.gender),
+      species: asString(profile.species),
+      height: asString(profile.height),
+      body_type: asString(profile.body_type),
+      job: asString(profile.job),
+      keywords: asStringArray(profile.keywords),
+      community: asString(profile.community),
+      started_at: asString(profile.started_at),
+      is_public: isPublic,
+      thumbnail_url: nullableString(profile.thumbnail_url),
+      full_body_url: nullableString(profile.full_body_url),
+      background_url: nullableString(profile.background_url),
+      personality_blocks: normalizeContentBlocks(profile.personality_blocks),
+      features_blocks: normalizeContentBlocks(profile.features_blocks),
+      profile_blocks: normalizeContentBlocks(profile.profile_blocks),
+      settings_blocks: normalizeContentBlocks(profile.settings_blocks),
+    }];
+  });
+}
+
+function normalizeCharacterRecord(value: unknown): CharacterRecord {
+  const record = value as CharacterRecord;
+  return {
+    ...record,
+    personality_blocks: normalizeContentBlocks(record.personality_blocks),
+    features_blocks: normalizeContentBlocks(record.features_blocks),
+    details_blocks: normalizeContentBlocks(record.details_blocks),
+    growth_profiles: normalizeGrowthProfiles(record.growth_profiles, record.is_public),
+  };
+}
+
+function normalizeContentBlocks(value: unknown): ContentBlock[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((item): ContentBlock[] => {
+    if (!item || typeof item !== 'object') return [];
+    const block = item as Record<string, unknown>;
+    if (block.kind === 'text' && typeof block.text === 'string') return [{ kind: 'text', text: block.text }];
+    if (block.kind === 'image' && typeof block.path === 'string' && block.path) return [{ kind: 'image', path: block.path }];
+    return [];
+  });
+}
+
+function asString(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function nullableString(value: unknown): string | null {
+  return typeof value === 'string' && value ? value : null;
 }

@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { getCharacterImagePaths, type Character, type ContentBlock, type GrowthProfile } from '@/lib/data';
+import { getCharacterImagePaths, normalizeGrowthProfiles, type Character, type ContentBlock, type GrowthProfile } from '@/lib/data';
 import { removeCharacterImages, uploadCharacterImage } from '@/lib/characterImages';
 import {
   buildCharacterInput,
@@ -157,11 +157,11 @@ async function updateCharacterRow(id: number, input: CharacterInput): Promise<vo
 }
 
 async function fetchGrowthProfiles(id: number): Promise<GrowthProfile[]> {
-  const { data, error } = await supabase.from('characters').select('growth_profiles').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('characters').select('growth_profiles, is_public').eq('id', id).maybeSingle();
 
   if (error) throw new Error(error.message);
   if (!data) throw new Error('Character not found');
-  return data.growth_profiles as GrowthProfile[];
+  return normalizeGrowthProfiles(data.growth_profiles, data.is_public);
 }
 
 async function updateGrowthProfiles(id: number, profiles: GrowthProfile[]): Promise<void> {

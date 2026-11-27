@@ -84,7 +84,6 @@ export function GrowthProfilePage({ id, age }: Props) {
         <DetailSection title="특징" blocks={profile.features_blocks.length > 0 ? profile.features_blocks : character.features_blocks} imageSrcs={character.image_srcs} tone="features" />
         <DetailSection title="프로필" blocks={profile.profile_blocks} imageSrcs={character.image_srcs} />
         <DetailSection title="설정" blocks={profile.settings_blocks} imageSrcs={character.image_srcs} />
-        <DetailSection title="설정" blocks={profile.settings_blocks} imageSrcs={character.image_srcs} />
       </div>
     </main>
   );
