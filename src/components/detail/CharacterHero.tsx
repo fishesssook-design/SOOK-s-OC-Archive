@@ -23,22 +23,31 @@ export function CharacterHero({ character, profileRows, fullBodySrc, activeCard,
   const catchphrase = character.catchphrase || '오늘도 평온한 하루가 되기를.';
   const growthProfiles = character.growth_profiles;
   const hasGrowthProfiles = growthProfiles.length > 0;
+  const baseAge = Number.parseInt(character.age, 10);
   const cards = [
     {
       key: 'base',
-      age: Number(character.age) || Number.POSITIVE_INFINITY,
-      label: character.age || '기본',
+      age: Number.isNaN(baseAge) ? Number.POSITIVE_INFINITY : baseAge,
+      label: Number.isNaN(baseAge) ? '기본' : `${baseAge}세`,
       thumbnailSrc: character.thumbnail_src,
       kind: 'base' as const,
     },
-    ...growthProfiles.map((profile, index) => ({
-      key: `growth-${profile.age}-${index}`,
-      age: profile.age,
-      label: String(profile.age),
-      thumbnailSrc: profile.thumbnail_url ? (character.image_srcs[profile.thumbnail_url] ?? null) : null,
-      kind: 'growth' as const,
-    })),
-  ].sort((a, b) => a.age - b.age);
+    ...growthProfiles.map((profile, index) => {
+      const age = Number.parseInt(String(profile.age), 10);
+      return {
+        key: `growth-${profile.age}-${index}`,
+        age,
+        label: `${age}세`,
+        thumbnailSrc: profile.thumbnail_url ? (character.image_srcs[profile.thumbnail_url] ?? null) : null,
+        kind: 'growth' as const,
+      };
+    }),
+  ].sort((a, b) => {
+    const ageOrder = a.age - b.age;
+    if (ageOrder !== 0) return ageOrder;
+    if (a.kind === b.kind) return 0;
+    return a.kind === 'base' ? -1 : 1;
+  });
 
   return (
     <>
@@ -106,9 +115,9 @@ export function CharacterHero({ character, profileRows, fullBodySrc, activeCard,
                             className="min-h-[90px] min-w-[90px] shrink-0 object-cover"
                           />
                           <span className={`relative z-[3] block py-1 text-center text-xs font-semibold ${isActive ? 'text-white' : 'text-zinc-600'}`}>
-                            {card.label === '기본' ? card.label : `${card.label}세`}
+                            {card.label}
                           </span>
-                          {isActive && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] rounded-lg bg-black/[0.45]" />}
+                          {isActive && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] rounded-lg bg-black/[0.25]" />}
                         </button>
                       );
                     })}
