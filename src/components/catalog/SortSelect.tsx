@@ -18,7 +18,7 @@ export function SortSelect({ value, onChange }: Props) {
         aria-label="정렬"
         value={value}
         onChange={(event) => onChange(event.target.value as SortKey)}
-        className="h-11 appearance-none rounded-full border border-zinc-300 bg-white py-0 pl-4 pr-10 text-sm outline-none transition focus:border-yellow-400"
+        className="h-11 appearance-none rounded-full border border-zinc-300 bg-white py-0 pl-5 pr-9 text-sm outline-none transition focus:border-yellow-400"
       >
         {OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
@@ -26,7 +26,7 @@ export function SortSelect({ value, onChange }: Props) {
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+      <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
     </div>
   );
 }
