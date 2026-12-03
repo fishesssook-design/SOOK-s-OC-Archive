@@ -15,8 +15,26 @@ export function getKeywordOptions(characters: Character[]): string[] {
 }
 
 function compareCharacters(sort: SortKey): (a: Character, b: Character) => number {
-  if (sort === 'name') return (a, b) => a.name.localeCompare(b.name, 'ko');
-  return (a, b) => a.started_at.localeCompare(b.started_at);
+  return (a, b) => {
+    const aTime = getStartedAtTime(a.started_at);
+    const bTime = getStartedAtTime(b.started_at);
+
+    if (aTime === null && bTime === null) return compareNames(a, b);
+    if (aTime === null) return 1;
+    if (bTime === null) return -1;
+    if (aTime !== bTime) return sort === 'recent' ? bTime - aTime : aTime - bTime;
+    return compareNames(a, b);
+  };
+}
+
+function getStartedAtTime(value: string): number | null {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+function compareNames(a: Character, b: Character): number {
+  return a.name.localeCompare(b.name, 'ko');
 }
 
 function matchesTerm(character: Character, term: string, scope: SearchScope): boolean {

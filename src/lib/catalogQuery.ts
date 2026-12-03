@@ -1,4 +1,4 @@
-export type SortKey = 'name' | 'started';
+export type SortKey = 'recent' | 'oldest';
 export type ViewMode = 'list' | 'grid';
 export type SearchScope = 'name' | 'content';
 
@@ -14,7 +14,7 @@ export const DEFAULT_CATALOG_QUERY: CatalogQuery = {
   q: '',
   scope: 'name',
   keywords: [],
-  sort: 'started',
+  sort: 'recent',
   view: 'grid',
 };
 
@@ -26,7 +26,7 @@ export function parseCatalogQuery(search: string): CatalogQuery {
     q: params.get('q') ?? '',
     scope: params.get('scope') === 'content' ? 'content' : 'name',
     keywords: keywordParam ? keywordParam.split(',').filter(Boolean) : [],
-    sort: params.get('sort') === 'name' ? 'name' : 'started',
+    sort: params.get('sort') === 'oldest' ? 'oldest' : 'recent',
     view: params.get('view') === 'list' ? 'list' : 'grid',
   };
 }

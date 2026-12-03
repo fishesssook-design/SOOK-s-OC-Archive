@@ -7,8 +7,8 @@ interface Props {
 }
 
 const OPTIONS: { value: SortKey; label: string }[] = [
-  { value: 'name', label: '이름순' },
-  { value: 'started', label: '활동 시작일순' },
+  { value: 'recent', label: '최근순' },
+  { value: 'oldest', label: '오래된순' },
 ];
 
 export function SortSelect({ value, onChange }: Props) {
