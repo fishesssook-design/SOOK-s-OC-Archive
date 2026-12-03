@@ -7,20 +7,38 @@ import { CharacterImage } from '@/components/common/CharacterImage';
 import { ImageLightbox } from '@/components/common/ImageLightbox';
 import { SectionTitle } from '@/components/detail/DetailSection';
 
+type ActiveCard = { kind: 'base' } | { kind: 'growth'; age: number };
+
 interface Props {
   character: Character;
   profileRows: ProfileRow[];
   fullBodySrc: string;
-  activeAge?: number;
-  onOpenGrowth: (age: number) => void;
+  activeCard?: ActiveCard;
+  onOpenGrowth: (age: number | null) => void;
 }
 
-export function CharacterHero({ character, profileRows, fullBodySrc, activeAge, onOpenGrowth }: Props) {
+export function CharacterHero({ character, profileRows, fullBodySrc, activeCard, onOpenGrowth }: Props) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const name = character.name || '한글이름';
   const catchphrase = character.catchphrase || '오늘도 평온한 하루가 되기를.';
   const growthProfiles = character.growth_profiles;
   const hasGrowthProfiles = growthProfiles.length > 0;
+  const cards = [
+    {
+      key: 'base',
+      age: Number(character.age) || Number.POSITIVE_INFINITY,
+      label: character.age || '기본',
+      thumbnailSrc: character.thumbnail_src,
+      kind: 'base' as const,
+    },
+    ...growthProfiles.map((profile, index) => ({
+      key: `growth-${profile.age}-${index}`,
+      age: profile.age,
+      label: String(profile.age),
+      thumbnailSrc: profile.thumbnail_url ? (character.image_srcs[profile.thumbnail_url] ?? null) : null,
+      kind: 'growth' as const,
+    })),
+  ].sort((a, b) => a.age - b.age);
 
   return (
     <>
@@ -67,30 +85,35 @@ export function CharacterHero({ character, profileRows, fullBodySrc, activeAge, 
                 <SectionTitle>성장</SectionTitle>
                 <div className="flex items-start gap-[10px]">
                   <div className="flex min-w-[290px] shrink-0 gap-[10px] overflow-x-auto [scrollbar-width:none]">
-                    {growthProfiles.map((profile) => {
-                      const thumbnailSrc = profile.thumbnail_url ? (character.image_srcs[profile.thumbnail_url] ?? null) : null;
-                      const isActive = profile.age === activeAge;
+                    {cards.map((card) => {
+                      const isActive = card.kind === 'base'
+                        ? activeCard?.kind === 'base'
+                        : activeCard?.kind === 'growth' && activeCard.age === card.age;
                       return (
                         <button
                           type="button"
-                          key={profile.age}
-                          onClick={() => onOpenGrowth(profile.age)}
+                          key={card.key}
+                          onClick={() => onOpenGrowth(card.kind === 'base' ? null : card.age)}
                           disabled={isActive}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`min-w-[90px] shrink-0 overflow-hidden rounded-lg border bg-white text-left transition ${
+                          className={`relative min-w-[90px] shrink-0 overflow-hidden rounded-lg border bg-white text-left transition ${
                             isActive ? 'cursor-default border-transparent' : 'border-zinc-200 hover:border-yellow-400'
                           }`}
                         >
-                          <div className="relative">
-                            <CharacterImage src={thumbnailSrc} name={`${profile.age}세 성장 프로필`} className="min-h-[90px] min-w-[90px] shrink-0 object-cover" />
-                            {isActive && <div aria-hidden="true" className="absolute inset-0 rounded-t-[7px] bg-black/30" />}
-                          </div>
-                          <span className="block py-1 text-center text-xs font-semibold text-zinc-600">{profile.age}세</span>
+                          <CharacterImage
+                            src={card.thumbnailSrc}
+                            name={`${card.label} 프로필`}
+                            className="min-h-[90px] min-w-[90px] shrink-0 object-cover"
+                          />
+                          <span className={`relative z-[3] block py-1 text-center text-xs font-semibold ${isActive ? 'text-white' : 'text-zinc-600'}`}>
+                            {card.label === '기본' ? card.label : `${card.label}세`}
+                          </span>
+                          {isActive && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] rounded-lg bg-black/[0.45]" />}
                         </button>
                       );
                     })}
                   </div>
-                  {growthProfiles.length >= 4 && <div aria-hidden="true" className="min-w-1 shrink-0 self-stretch rounded-full bg-zinc-300" />}
+                  {cards.length >= 4 && <div aria-hidden="true" className="min-w-1 shrink-0 self-stretch rounded-full bg-zinc-300" />}
                 </div>
               </section>
             )}
